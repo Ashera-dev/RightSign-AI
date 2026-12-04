@@ -89,6 +89,8 @@ export default function Home() {
                 }
                 question={chatQuestion}
                 onQuestionChange={setChatQuestion}
+                filename={uploadResult.filename}
+                suggestedQuestions={uploadResult.analysis.questions}
               />
             ) : (
               <EmptyToolState
@@ -105,6 +107,7 @@ export default function Home() {
               <NegotiationCoachSection
                 advice={negotiationAdvice}
                 onAdviceGenerated={setNegotiationAdvice}
+                filename={uploadResult.filename}
               />
             ) : (
               <EmptyToolState

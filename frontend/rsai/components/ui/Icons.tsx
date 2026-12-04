@@ -285,3 +285,59 @@ export function ArrowRightIcon({ className = "w-4 h-4", ...props }: IconProps) {
     </svg>
   );
 }
+
+export function SendIcon({ className = "w-4 h-4", ...props }: IconProps) {
+  return (
+    <svg
+      viewBox="0 0 20 20"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="1.65"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+      className={className}
+      aria-hidden="true"
+      {...props}
+    >
+      <path d="M17 3L9.25 10.75" />
+      <path d="M17 3L12.25 17L9.25 10.75L3 7.75L17 3Z" />
+    </svg>
+  );
+}
+
+export function CopyIcon({ className = "w-4 h-4", ...props }: IconProps) {
+  return (
+    <svg
+      viewBox="0 0 20 20"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="1.65"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+      className={className}
+      aria-hidden="true"
+      {...props}
+    >
+      <rect x="7" y="7" width="9.5" height="9.5" rx="1.75" />
+      <path d="M13 7V5.25C13 4.2835 12.2165 3.5 11.25 3.5H5.25C4.2835 3.5 3.5 4.2835 3.5 5.25V11.25C3.5 12.2165 4.2835 13 5.25 13H7" />
+    </svg>
+  );
+}
+
+export function CheckIcon({ className = "w-4 h-4", ...props }: IconProps) {
+  return (
+    <svg
+      viewBox="0 0 20 20"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="1.85"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+      className={className}
+      aria-hidden="true"
+      {...props}
+    >
+      <path d="M4.5 10.5L8.25 14.25L15.75 6.25" />
+    </svg>
+  );
+}
