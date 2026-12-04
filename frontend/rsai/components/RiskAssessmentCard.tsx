@@ -10,7 +10,6 @@ type RiskTier = "low" | "medium" | "high" | "unknown";
 
 interface RiskTheme {
   tier: RiskTier;
-  activeSegments: number;
   arcLength: number;
   strokeHex: string;
   cardBorder: string;
@@ -24,13 +23,18 @@ interface RiskTheme {
 const ARC_RADIUS = 44;
 const ARC_CIRCUMFERENCE = Math.PI * ARC_RADIUS; // Semi-circle length (~138.23)
 
+const RISK_TIERS: { tier: Exclude<RiskTier, "unknown">; label: string }[] = [
+  { tier: "low", label: "Low" },
+  { tier: "medium", label: "Medium" },
+  { tier: "high", label: "High" },
+];
+
 function resolveRiskTheme(riskScore: RiskScore): RiskTheme {
   const normalized = riskScore.trim().toLowerCase();
 
   if (normalized.includes("low")) {
     return {
       tier: "low",
-      activeSegments: 1,
       arcLength: ARC_CIRCUMFERENCE * 0.34,
       strokeHex: "#13877D",
       cardBorder: "border-teal/30",
@@ -46,7 +50,6 @@ function resolveRiskTheme(riskScore: RiskScore): RiskTheme {
   if (normalized.includes("medium") || normalized.includes("moderate")) {
     return {
       tier: "medium",
-      activeSegments: 2,
       arcLength: ARC_CIRCUMFERENCE * 0.67,
       strokeHex: "#C9A45C",
       cardBorder: "border-gold/45",
@@ -62,7 +65,6 @@ function resolveRiskTheme(riskScore: RiskScore): RiskTheme {
   if (normalized.includes("high")) {
     return {
       tier: "high",
-      activeSegments: 3,
       arcLength: ARC_CIRCUMFERENCE,
       strokeHex: "#B91C1C",
       cardBorder: "border-red-200",
@@ -77,7 +79,6 @@ function resolveRiskTheme(riskScore: RiskScore): RiskTheme {
 
   return {
     tier: "unknown",
-    activeSegments: 0,
     arcLength: 0,
     strokeHex: "#64748B",
     cardBorder: "border-border-subtle",
@@ -141,7 +142,7 @@ export function RiskAssessmentCard({
                 strokeLinecap="round"
               />
               {/* Active Severity Arc */}
-              {theme.activeSegments > 0 && (
+              {theme.tier !== "unknown" && (
                 <path
                   d="M 16 60 A 44 44 0 0 1 104 60"
                   fill="none"
@@ -160,23 +161,30 @@ export function RiskAssessmentCard({
           </div>
 
           {/* 3-Tier Segmented Severity Bar */}
-          <div className="w-full max-w-[220px] mt-4">
-            <div className="grid grid-cols-3 gap-1.5" aria-hidden="true">
-              {[1, 2, 3].map((segment) => (
-                <div
-                  key={segment}
-                  className={`h-1.5 rounded-full transition-colors ${
-                    segment <= theme.activeSegments
-                      ? theme.segmentClasses
-                      : "bg-border-subtle"
-                  }`}
-                />
-              ))}
-            </div>
-            <div className="flex items-center justify-between text-[11px] font-medium text-slate-text mt-1.5">
-              <span>Low</span>
-              <span>Medium</span>
-              <span>High</span>
+          <div className="w-full max-w-[240px] mt-4">
+            <div className="grid grid-cols-3 gap-2">
+              {RISK_TIERS.map(({ tier, label }) => {
+                const isActive = theme.tier === tier;
+                return (
+                  <div key={tier} className="flex flex-col items-center gap-1.5">
+                    <div
+                      aria-hidden="true"
+                      className={`w-full h-2 rounded-full transition-colors ${
+                        isActive ? theme.segmentClasses : "bg-slate-200/80"
+                      }`}
+                    />
+                    <span
+                      className={`text-[11px] leading-none transition-colors ${
+                        isActive
+                          ? `font-semibold ${theme.scoreTextClasses}`
+                          : "font-medium text-slate-text/65"
+                      }`}
+                    >
+                      {label}
+                    </span>
+                  </div>
+                );
+              })}
             </div>
           </div>
         </div>

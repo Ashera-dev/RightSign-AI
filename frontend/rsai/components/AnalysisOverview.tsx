@@ -32,6 +32,10 @@ export function AnalysisOverview({
   const safeDisclaimer =
     disclaimer?.trim() ||
     "This information is educational and not legal advice.";
+  const summaryParagraphs = safeSummary
+    .split(/\n+/)
+    .map((paragraph) => paragraph.trim())
+    .filter(Boolean);
 
   return (
     <div className="space-y-8">
@@ -43,8 +47,8 @@ export function AnalysisOverview({
           className="lg:col-span-8 bg-surface border border-border-subtle rounded-2xl shadow-xs p-6 sm:p-8 flex flex-col justify-between"
         >
           <div>
-            <div className="flex flex-wrap items-center justify-between gap-3 pb-5 border-b border-border-subtle">
-              <span className="inline-flex items-center gap-2 px-3 py-1 rounded-full text-xs font-semibold bg-gold-soft text-navy border border-gold/30">
+            <div className="flex flex-wrap items-start sm:items-center justify-between gap-3 pb-5 border-b border-border-subtle">
+              <span className="inline-flex items-center gap-2 px-3 py-1 rounded-full text-xs font-semibold bg-gold-soft text-navy border border-gold/30 shrink-0">
                 <span
                   className="w-1.5 h-1.5 rounded-full bg-gold"
                   aria-hidden="true"
@@ -57,16 +61,16 @@ export function AnalysisOverview({
                 title={safeFilename}
               >
                 <FilePdfIcon className="w-4 h-4 text-teal shrink-0" />
-                <span className="text-xs font-medium text-navy truncate max-w-[200px] sm:max-w-xs">
+                <span className="text-xs font-medium text-navy [overflow-wrap:anywhere] leading-snug">
                   {safeFilename}
                 </span>
-                <span className="text-[11px] font-semibold text-teal bg-teal-soft px-2 py-0.5 rounded-full">
+                <span className="text-[11px] font-semibold text-teal bg-teal-soft px-2 py-0.5 rounded-full shrink-0">
                   Analysed
                 </span>
               </div>
             </div>
 
-            <div className="mt-6">
+            <div className="mt-6 pb-2">
               <p className="text-[11px] font-semibold uppercase tracking-wider text-slate-text">
                 Executive Summary
               </p>
@@ -76,20 +80,22 @@ export function AnalysisOverview({
               >
                 Contract Overview
               </h2>
-              <p className="mt-3 text-sm sm:text-base text-navy/90 leading-relaxed">
-                {safeSummary}
-              </p>
+              <div className="mt-4 max-w-[68ch] space-y-3 text-[15px] sm:text-base text-navy/90 leading-[1.75]">
+                {summaryParagraphs.map((paragraph, index) => (
+                  <p key={index}>{paragraph}</p>
+                ))}
+              </div>
             </div>
           </div>
 
           {/* Factual Document Metadata Strip */}
-          <dl className="mt-6 pt-5 border-t border-border-subtle grid grid-cols-1 sm:grid-cols-3 gap-4">
-            <div className="rounded-xl bg-background/80 border border-border-subtle px-4 py-3">
+          <dl className="mt-6 pt-5 border-t border-border-subtle grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+            <div className="sm:col-span-2 rounded-xl bg-background/80 border border-border-subtle px-4 py-3">
               <dt className="text-[11px] font-semibold uppercase tracking-wider text-slate-text">
-                Document
+                Document Filename
               </dt>
               <dd
-                className="mt-1 text-sm font-semibold text-navy truncate"
+                className="mt-1 text-sm font-semibold text-navy [overflow-wrap:anywhere] leading-snug"
                 title={safeFilename}
               >
                 {safeFilename}
