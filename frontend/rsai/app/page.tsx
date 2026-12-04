@@ -20,6 +20,12 @@ export default function Home() {
   const [clauseExplanation, setClauseExplanation] =
     useState("");
 
+  const [negotiationAdvice, setNegotiationAdvice] =
+    useState("");
+
+  const API_URL =
+    "https://rightsign-ai.onrender.com";
+
   const uploadContract = async () => {
     if (!file) {
       alert("Please select a contract.");
@@ -33,7 +39,7 @@ export default function Home() {
 
     try {
       const response = await fetch(
-        "http://127.0.0.1:8000/upload",
+        `${API_URL}/upload`,
         {
           method: "POST",
           body: formData,
@@ -47,6 +53,7 @@ export default function Home() {
       );
 
       setAnalysis(parsedAnalysis);
+
     } catch (error) {
       console.error(error);
       alert("Analysis failed.");
@@ -60,7 +67,7 @@ export default function Home() {
 
     try {
       const response = await fetch(
-        "http://127.0.0.1:8000/chat",
+        `${API_URL}/chat`,
         {
           method: "POST",
           headers: {
@@ -84,6 +91,7 @@ export default function Home() {
       ]);
 
       setQuestion("");
+
     } catch (error) {
       console.error(error);
     }
@@ -94,7 +102,7 @@ export default function Home() {
 
     try {
       const response = await fetch(
-        "http://127.0.0.1:8000/explain-clause",
+        `${API_URL}/explain-clause`,
         {
           method: "POST",
           headers: {
@@ -112,13 +120,40 @@ export default function Home() {
       setClauseExplanation(
         data.explanation
       );
+
     } catch (error) {
       console.error(error);
     }
   };
 
+  const getNegotiationAdvice =
+    async () => {
+      try {
+
+        const response = await fetch(
+          `${API_URL}/negotiation-coach`,
+          {
+            method: "POST",
+          }
+        );
+
+        const data =
+          await response.json();
+
+        setNegotiationAdvice(
+          data.advice
+        );
+
+      } catch (error) {
+
+        console.error(error);
+
+      }
+    };
+
   return (
     <main className="min-h-screen bg-slate-100 p-8">
+
       <div className="max-w-6xl mx-auto">
 
         <h1 className="text-5xl font-bold mb-2">
@@ -163,9 +198,11 @@ export default function Home() {
 
         {analysis && (
           <>
+
             <div className="grid gap-6">
 
               <div className="bg-white p-6 rounded-xl shadow">
+
                 <h2 className="text-2xl font-bold mb-3">
                   Contract Summary
                 </h2>
@@ -173,9 +210,11 @@ export default function Home() {
                 <p>
                   {analysis.summary}
                 </p>
+
               </div>
 
               <div className="bg-red-50 p-6 rounded-xl shadow">
+
                 <h2 className="text-2xl font-bold mb-3">
                   Risk Score
                 </h2>
@@ -183,9 +222,11 @@ export default function Home() {
                 <p className="text-4xl font-bold text-red-600">
                   {analysis.risk_score}
                 </p>
+
               </div>
 
               <div className="bg-yellow-50 p-6 rounded-xl shadow">
+
                 <h2 className="text-2xl font-bold mb-3">
                   Potential Risks
                 </h2>
@@ -202,9 +243,11 @@ export default function Home() {
                     )
                   )}
                 </ul>
+
               </div>
 
               <div className="bg-green-50 p-6 rounded-xl shadow">
+
                 <h2 className="text-2xl font-bold mb-3">
                   Employee Rights
                 </h2>
@@ -221,9 +264,11 @@ export default function Home() {
                     )
                   )}
                 </ul>
+
               </div>
 
               <div className="bg-blue-50 p-6 rounded-xl shadow">
+
                 <h2 className="text-2xl font-bold mb-3">
                   Questions To Ask
                 </h2>
@@ -240,6 +285,7 @@ export default function Home() {
                     )
                   )}
                 </ul>
+
               </div>
 
             </div>
@@ -271,8 +317,10 @@ export default function Home() {
             </div>
 
             <div className="space-y-4 mt-4">
+
               {messages.map(
                 (message, index) => (
+
                   <div
                     key={index}
                     className="bg-white p-5 rounded-xl shadow"
@@ -295,8 +343,10 @@ export default function Home() {
                     </p>
 
                   </div>
+
                 )
               )}
+
             </div>
 
             <div className="bg-white p-6 rounded-xl shadow mt-8">
@@ -342,10 +392,48 @@ export default function Home() {
 
             </div>
 
+            <div className="bg-white p-6 rounded-xl shadow mt-8">
+
+              <h2 className="text-2xl font-bold mb-4">
+                Negotiation Coach
+              </h2>
+
+              <p className="mb-4">
+                Generate suggestions for
+                clauses that may be worth
+                negotiating before signing.
+              </p>
+
+              <button
+                className="bg-indigo-600 text-white px-5 py-3 rounded-lg"
+                onClick={getNegotiationAdvice}
+              >
+                Generate Negotiation Advice
+              </button>
+
+              {negotiationAdvice && (
+
+                <div className="mt-6 bg-slate-50 p-5 rounded-lg">
+
+                  <h3 className="font-bold mb-3">
+                    Negotiation Suggestions
+                  </h3>
+
+                  <p className="whitespace-pre-wrap">
+                    {negotiationAdvice}
+                  </p>
+
+                </div>
+
+              )}
+
+            </div>
+
           </>
         )}
 
       </div>
+
     </main>
   );
 }
