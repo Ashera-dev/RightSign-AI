@@ -1,126 +1,304 @@
+import { RiskAssessmentCard } from "@/components/RiskAssessmentCard";
 import { AlertBanner } from "@/components/ui/AlertBanner";
-import { Card } from "@/components/ui/Card";
-import type { ContractAnalysis, RiskScore } from "@/types/contract";
+import {
+  AlertTriangleIcon,
+  ArrowRightIcon,
+  CheckCircleIcon,
+  FilePdfIcon,
+  HelpCircleIcon,
+  ShieldCheckIcon,
+} from "@/components/ui/Icons";
+import type { ContractAnalysis } from "@/types/contract";
 
 interface AnalysisOverviewProps {
   filename: string;
   analysis: ContractAnalysis;
   disclaimer: string;
-}
-
-function getRiskStyles(riskScore: RiskScore): {
-  container: string;
-  badge: string;
-  text: string;
-} {
-  const normalized = riskScore.toLowerCase();
-
-  if (normalized.includes("low")) {
-    return {
-      container: "border-teal/30 bg-teal-soft/60",
-      badge: "bg-teal text-white",
-      text: "text-teal",
-    };
-  }
-
-  if (normalized.includes("medium") || normalized.includes("moderate")) {
-    return {
-      container: "border-gold/40 bg-gold-soft",
-      badge: "bg-gold text-navy",
-      text: "text-navy",
-    };
-  }
-
-  if (normalized.includes("high")) {
-    return {
-      container: "border-red-200 bg-red-50/70",
-      badge: "bg-red-700 text-white",
-      text: "text-red-700",
-    };
-  }
-
-  return {
-    container: "border-border-subtle bg-surface",
-    badge: "bg-navy text-white",
-    text: "text-navy",
-  };
+  onSelectQuestion: (question: string) => void;
 }
 
 export function AnalysisOverview({
   filename,
   analysis,
   disclaimer,
+  onSelectQuestion,
 }: AnalysisOverviewProps) {
-  const riskStyles = getRiskStyles(analysis.risk_score);
+  const safeFilename = filename.trim() || "Uploaded Contract.pdf";
+  const safeSummary =
+    analysis.summary?.trim() || "No summary was provided for this contract.";
+  const risks = Array.isArray(analysis.risks) ? analysis.risks : [];
+  const rights = Array.isArray(analysis.rights) ? analysis.rights : [];
+  const questions = Array.isArray(analysis.questions) ? analysis.questions : [];
+  const safeDisclaimer =
+    disclaimer?.trim() ||
+    "This information is educational and not legal advice.";
 
   return (
-    <div className="grid gap-6">
-      <div className="flex flex-wrap items-center justify-between gap-2 text-sm text-slate-text">
-        <span>
-          Analysed document:{" "}
-          <strong className="font-semibold text-navy">{filename}</strong>
-        </span>
+    <div className="space-y-8">
+      {/* Top Intelligence Grid: Executive Summary + Risk Assessment */}
+      <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-stretch">
+        {/* Executive Contract Overview */}
+        <section
+          aria-labelledby="contract-summary-heading"
+          className="lg:col-span-8 bg-surface border border-border-subtle rounded-2xl shadow-xs p-6 sm:p-8 flex flex-col justify-between"
+        >
+          <div>
+            <div className="flex flex-wrap items-center justify-between gap-3 pb-5 border-b border-border-subtle">
+              <span className="inline-flex items-center gap-2 px-3 py-1 rounded-full text-xs font-semibold bg-gold-soft text-navy border border-gold/30">
+                <span
+                  className="w-1.5 h-1.5 rounded-full bg-gold"
+                  aria-hidden="true"
+                />
+                Contract Intelligence Report
+              </span>
+
+              <div
+                className="inline-flex items-center gap-2 px-3 py-1.5 rounded-lg bg-surface-muted border border-border-subtle max-w-full"
+                title={safeFilename}
+              >
+                <FilePdfIcon className="w-4 h-4 text-teal shrink-0" />
+                <span className="text-xs font-medium text-navy truncate max-w-[200px] sm:max-w-xs">
+                  {safeFilename}
+                </span>
+                <span className="text-[11px] font-semibold text-teal bg-teal-soft px-2 py-0.5 rounded-full">
+                  Analysed
+                </span>
+              </div>
+            </div>
+
+            <div className="mt-6">
+              <p className="text-[11px] font-semibold uppercase tracking-wider text-slate-text">
+                Executive Summary
+              </p>
+              <h2
+                id="contract-summary-heading"
+                className="text-xl sm:text-2xl font-semibold tracking-tight text-navy mt-1"
+              >
+                Contract Overview
+              </h2>
+              <p className="mt-3 text-sm sm:text-base text-navy/90 leading-relaxed">
+                {safeSummary}
+              </p>
+            </div>
+          </div>
+
+          {/* Factual Document Metadata Strip */}
+          <dl className="mt-6 pt-5 border-t border-border-subtle grid grid-cols-1 sm:grid-cols-3 gap-4">
+            <div className="rounded-xl bg-background/80 border border-border-subtle px-4 py-3">
+              <dt className="text-[11px] font-semibold uppercase tracking-wider text-slate-text">
+                Document
+              </dt>
+              <dd
+                className="mt-1 text-sm font-semibold text-navy truncate"
+                title={safeFilename}
+              >
+                {safeFilename}
+              </dd>
+            </div>
+
+            <div className="rounded-xl bg-background/80 border border-border-subtle px-4 py-3">
+              <dt className="text-[11px] font-semibold uppercase tracking-wider text-slate-text">
+                Format &amp; Scope
+              </dt>
+              <dd className="mt-1 text-sm font-semibold text-navy">
+                PDF · First 3,000 chars
+              </dd>
+            </div>
+
+            <div className="rounded-xl bg-background/80 border border-border-subtle px-4 py-3">
+              <dt className="text-[11px] font-semibold uppercase tracking-wider text-slate-text">
+                Follow-Up Prompts
+              </dt>
+              <dd className="mt-1 text-sm font-semibold text-teal">
+                {questions.length}{" "}
+                {questions.length === 1 ? "question ready" : "questions ready"}
+              </dd>
+            </div>
+          </dl>
+        </section>
+
+        {/* Semantic Risk Assessment Gauge */}
+        <div className="lg:col-span-4">
+          <RiskAssessmentCard
+            riskScore={analysis.risk_score}
+            riskCount={risks.length}
+            rightsCount={rights.length}
+          />
+        </div>
       </div>
 
-      <Card>
-        <h2 className="text-xl font-semibold text-navy mb-3">Contract Summary</h2>
-        <p className="text-navy/90 leading-relaxed">{analysis.summary}</p>
-      </Card>
-
-      <Card className={riskStyles.container}>
-        <div className="flex items-center justify-between gap-4">
-          <h2 className="text-xl font-semibold text-navy">Risk Score</h2>
-          <span
-            className={`text-xs font-semibold uppercase tracking-wide px-3 py-1 rounded-full ${riskStyles.badge}`}
-          >
-            {analysis.risk_score}
-          </span>
+      {/* Potential Risks Section */}
+      <section aria-labelledby="potential-risks-heading" className="space-y-4">
+        <div className="flex flex-wrap items-center justify-between gap-3">
+          <div className="flex items-center gap-3">
+            <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-gold-soft text-[#9A742B] border border-gold/35">
+              <AlertTriangleIcon className="w-4.5 h-4.5" />
+            </div>
+            <div>
+              <div className="flex items-center gap-2.5">
+                <h2
+                  id="potential-risks-heading"
+                  className="text-lg sm:text-xl font-semibold tracking-tight text-navy"
+                >
+                  Potential Risks
+                </h2>
+                <span className="inline-flex items-center justify-center min-w-6 h-6 px-2 rounded-full text-xs font-semibold bg-gold-soft text-navy border border-gold/30">
+                  {risks.length}
+                </span>
+              </div>
+              <p className="text-xs sm:text-sm text-slate-text mt-0.5">
+                Clauses or obligations that warrant careful attention before you sign.
+              </p>
+            </div>
+          </div>
         </div>
-        <p className={`text-3xl font-bold mt-2 ${riskStyles.text}`}>
-          {analysis.risk_score}
-        </p>
-      </Card>
 
-      <Card>
-        <h2 className="text-xl font-semibold text-navy mb-3">Potential Risks</h2>
-        {analysis.risks.length > 0 ? (
-          <ul className="list-disc pl-5 space-y-2 text-navy/90">
-            {analysis.risks.map((risk, index) => (
-              <li key={index}>{risk}</li>
+        {risks.length > 0 ? (
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+            {risks.map((risk, index) => (
+              <article
+                key={index}
+                className="bg-surface border border-border-subtle rounded-xl shadow-xs p-4 sm:p-5 flex items-start gap-3.5 hover:border-gold/50 transition-colors"
+              >
+                <span
+                  aria-hidden="true"
+                  className="inline-flex h-7 w-7 shrink-0 items-center justify-center rounded-lg bg-gold-soft text-[#8A6924] border border-gold/35 text-xs font-bold tabular-nums"
+                >
+                  {String(index + 1).padStart(2, "0")}
+                </span>
+                <div className="min-w-0 flex-1">
+                  <div className="flex items-center gap-1.5 text-[11px] font-semibold uppercase tracking-wider text-[#8A6924]">
+                    <AlertTriangleIcon className="w-3.5 h-3.5 shrink-0" />
+                    <span>Risk Item</span>
+                  </div>
+                  <p className="mt-1.5 text-sm sm:text-[15px] text-navy/90 leading-relaxed">
+                    {risk}
+                  </p>
+                </div>
+              </article>
             ))}
-          </ul>
+          </div>
         ) : (
-          <p className="text-sm text-slate-text">No specific risks highlighted.</p>
+          <div className="bg-surface border border-border-subtle rounded-xl p-6 text-sm text-slate-text">
+            No specific risks were highlighted for this contract.
+          </div>
         )}
-      </Card>
+      </section>
 
-      <Card>
-        <h2 className="text-xl font-semibold text-navy mb-3">Employee Rights</h2>
-        {analysis.rights.length > 0 ? (
-          <ul className="list-disc pl-5 space-y-2 text-navy/90">
-            {analysis.rights.map((right, index) => (
-              <li key={index}>{right}</li>
+      {/* Employee Rights Section */}
+      <section aria-labelledby="employee-rights-heading" className="space-y-4">
+        <div className="flex flex-wrap items-center justify-between gap-3">
+          <div className="flex items-center gap-3">
+            <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-teal-soft text-teal border border-teal/20">
+              <ShieldCheckIcon className="w-4.5 h-4.5" />
+            </div>
+            <div>
+              <div className="flex items-center gap-2.5">
+                <h2
+                  id="employee-rights-heading"
+                  className="text-lg sm:text-xl font-semibold tracking-tight text-navy"
+                >
+                  Employee Rights
+                </h2>
+                <span className="inline-flex items-center justify-center min-w-6 h-6 px-2 rounded-full text-xs font-semibold bg-teal-soft text-teal border border-teal/20">
+                  {rights.length}
+                </span>
+              </div>
+              <p className="text-xs sm:text-sm text-slate-text mt-0.5">
+                Protections, entitlements, and favourable terms identified in your agreement.
+              </p>
+            </div>
+          </div>
+        </div>
+
+        {rights.length > 0 ? (
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+            {rights.map((right, index) => (
+              <article
+                key={index}
+                className="bg-surface border border-border-subtle rounded-xl shadow-xs p-4 sm:p-5 flex items-start gap-3.5 hover:border-teal/40 transition-colors"
+              >
+                <div className="flex h-7 w-7 shrink-0 items-center justify-center rounded-lg bg-teal-soft text-teal border border-teal/20 mt-0.5">
+                  <CheckCircleIcon className="w-4 h-4" />
+                </div>
+                <div className="min-w-0 flex-1">
+                  <p className="text-[11px] font-semibold uppercase tracking-wider text-teal">
+                    Employee Protection
+                  </p>
+                  <p className="mt-1.5 text-sm sm:text-[15px] text-navy/90 leading-relaxed">
+                    {right}
+                  </p>
+                </div>
+              </article>
             ))}
-          </ul>
+          </div>
         ) : (
-          <p className="text-sm text-slate-text">No employee rights listed.</p>
+          <div className="bg-surface border border-border-subtle rounded-xl p-6 text-sm text-slate-text">
+            No specific employee rights were listed in the analysis.
+          </div>
         )}
-      </Card>
+      </section>
 
-      <Card>
-        <h2 className="text-xl font-semibold text-navy mb-3">Questions To Ask</h2>
-        {analysis.questions.length > 0 ? (
-          <ul className="list-disc pl-5 space-y-2 text-navy/90">
-            {analysis.questions.map((item, index) => (
-              <li key={index}>{item}</li>
+      {/* Interactive Questions to Ask Section */}
+      <section aria-labelledby="questions-to-ask-heading" className="space-y-4">
+        <div className="flex flex-wrap items-center justify-between gap-3">
+          <div className="flex items-center gap-3">
+            <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-surface-muted text-navy border border-border-subtle">
+              <HelpCircleIcon className="w-4.5 h-4.5" />
+            </div>
+            <div>
+              <div className="flex items-center gap-2.5">
+                <h2
+                  id="questions-to-ask-heading"
+                  className="text-lg sm:text-xl font-semibold tracking-tight text-navy"
+                >
+                  Questions to Ask
+                </h2>
+                <span className="inline-flex items-center justify-center min-w-6 h-6 px-2 rounded-full text-xs font-semibold bg-surface-muted text-navy border border-border-subtle">
+                  {questions.length}
+                </span>
+              </div>
+              <p className="text-xs sm:text-sm text-slate-text mt-0.5">
+                Select a suggested question to prepare it directly in Contract Q&amp;A.
+              </p>
+            </div>
+          </div>
+        </div>
+
+        {questions.length > 0 ? (
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+            {questions.map((item, index) => (
+              <button
+                key={index}
+                type="button"
+                onClick={() => onSelectQuestion(item)}
+                className="group text-left bg-surface border border-border-subtle hover:border-teal/55 hover:bg-teal-soft/15 rounded-xl shadow-xs p-4 sm:p-5 transition-all flex flex-col justify-between gap-4 cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-teal/40"
+              >
+                <div className="flex items-start gap-3">
+                  <span className="inline-flex shrink-0 items-center justify-center px-2 py-0.5 rounded-md bg-surface-muted border border-border-subtle text-[11px] font-semibold text-navy tabular-nums">
+                    Q{index + 1}
+                  </span>
+                  <p className="text-sm sm:text-[15px] font-medium text-navy leading-relaxed">
+                    {item}
+                  </p>
+                </div>
+
+                <div className="flex items-center justify-end gap-1.5 text-xs font-semibold text-teal pt-2 border-t border-border-subtle/70">
+                  <span>Ask in Contract Q&amp;A</span>
+                  <ArrowRightIcon className="w-3.5 h-3.5 transition-transform group-hover:translate-x-0.5" />
+                </div>
+              </button>
             ))}
-          </ul>
+          </div>
         ) : (
-          <p className="text-sm text-slate-text">No follow-up questions generated.</p>
+          <div className="bg-surface border border-border-subtle rounded-xl p-6 text-sm text-slate-text">
+            No follow-up questions were generated for this contract.
+          </div>
         )}
-      </Card>
+      </section>
 
-      <AlertBanner variant="info" message={disclaimer} />
+      {/* Educational Disclaimer */}
+      <AlertBanner variant="info" message={safeDisclaimer} />
     </div>
   );
 }

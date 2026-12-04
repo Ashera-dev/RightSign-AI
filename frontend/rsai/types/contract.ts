@@ -1,3 +1,5 @@
+export type WorkspaceTab = "overview" | "qa" | "clause" | "negotiation";
+
 export type RiskScore = "Low" | "Medium" | "High" | (string & {});
 
 export interface ContractAnalysis {

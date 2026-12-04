@@ -9,13 +9,16 @@ import type { ChatMessage } from "@/types/contract";
 interface ContractChatSectionProps {
   messages: ChatMessage[];
   onNewMessage: (message: ChatMessage) => void;
+  question: string;
+  onQuestionChange: (value: string) => void;
 }
 
 export function ContractChatSection({
   messages,
   onNewMessage,
+  question,
+  onQuestionChange,
 }: ContractChatSectionProps) {
-  const [question, setQuestion] = useState("");
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
@@ -33,7 +36,7 @@ export function ContractChatSection({
         question: trimmed,
         answer: data.answer,
       });
-      setQuestion("");
+      onQuestionChange("");
     } catch (err) {
       setError(
         getErrorMessage(err, "Unable to get an answer right now. Please try again.")
@@ -58,7 +61,7 @@ export function ContractChatSection({
             type="text"
             className="w-full border border-border-subtle bg-surface rounded-lg px-3.5 py-2.5 text-sm text-navy placeholder:text-slate-text/70 focus:outline-none focus:ring-2 focus:ring-teal/30 focus:border-teal"
             value={question}
-            onChange={(e) => setQuestion(e.target.value)}
+            onChange={(e) => onQuestionChange(e.target.value)}
             placeholder="Can my employer reduce my salary?"
             disabled={loading}
           />
